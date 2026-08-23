@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aplikasi Interaktif Panduan PJOK Adaptif SLB</title>
+
+  <!-- Chosen Palette: Warm Sand & Emerald Educational - Background Stone-50, Accents Emerald-600, Indigo-700, Amber-500, Warm Slate Text -->
+  <!-- Application Structure Plan: 
+    1. Header & Navigation: Navigation bar with multi-device tabs and global quick search.
+    2. Modul 1: Landasan & Literasi Fisik (Interactive principles & Chart.js 4 Domain Radar/Bar).
+    3. Modul 2: Kerangka Modifikasi (Interactive STEP & TREE Framework Generator/Explorer).
+    4. Modul 3: Strategi Kekhususan (Filterable disability profile cards with custom adaptations).
+    5. Modul 4: Bank Aktivitas & Permainan (Filterable by domain & grade TKLB-SMALB, search bar, & interactive step detail modals).
+    6. Modul 5: Keselamatan & Rubrik Evaluasi (Interactive Risk Matrix & 4-Level Motor Assessment Calculator).
+    7. Modul 6: Checklist Guru & Generator RPP (Interactive daily checklist & custom RPP builder).
+    Why: Transforms a lengthy PDF/Markdown report into a task-oriented tool for SLB teachers on the field or in classroom planning.
+  -->
+  <!-- Visualization & Content Choices:
+    - Physical Literacy: Chart.js Bar/Radar chart for 4 domains (Afektif, Fisik, Kognitif, Perilaku).
+    - STEP & TREE Frameworks: Dynamic HTML/CSS interactive tabs and card visualizer.
+    - Activity Finder: Dynamic JS search & filter with modal view for detailed activity steps.
+    - Assessment Rubric: Interactive JavaScript calculator yielding Level 1-4 motor proficiency.
+    - Visual Icons: Unicode Emojis & styled HTML/CSS elements (STRICTLY NO SVG, NO MERMAID JS).
+  -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fbfbfe',
+              100: '#f0f3ff',
+              600: '#0284c7',
+              700: '#0369a1',
+            },
+            accent: {
+              50: '#ecfdf5',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Responsive Chart Container Styles as mandated */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      height: 320px;
+      max-height: 400px;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 360px;
+      }
+    }
+    /* Hide scrollbar for smooth clean horizontal tab scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-emerald-100 selection:text-emerald-800">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center space-x-3">
+          <div class="bg-emerald-600 text-white p-2 rounded-xl text-xl font-bold shadow-sm">
+            ♿
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">PJOK Adaptif SLB</h1>
+            <p class="text-xs text-slate-500 hidden sm:block">Panduan Praktis Aktivitas Fisik Siswa Berkebutuhan Khusus</p>
+          </div>
+        </div>
+
+        <!-- Quick Reference Search -->
+        <div class="flex items-center space-x-2">
+          <div class="relative">
+            <input type="text" id="globalSearch" placeholder="Cari aktivitas, modifikasi, kekhususan..." 
+                   class="w-40 sm:w-64 pl-8 pr-3 py-1.5 text-xs sm:text-sm bg-stone-100 border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all">
+            <span class="absolute left-2.5 top-2 text-xs text-stone-400">🔍</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN NAVIGATION TABS -->
+      <nav class="flex space-x-1 sm:space-x-4 overflow-x-auto no-scrollbar border-t border-stone-100 py-2 text-xs sm:text-sm font-medium">
+        <button onclick="switchTab('landasan')" id="tab-landasan" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap bg-emerald-600 text-white font-semibold">
+          📖 Landasan & Literasi
+        </button>
+        <button onclick="switchTab('modifikasi')" id="tab-modifikasi" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-600 hover:bg-stone-100">
+          🛠️ STEP & TREE Model
+        </button>
+        <button onclick="switchTab('disabilitas')" id="tab-disabilitas" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-600 hover:bg-stone-100">
+          🎯 Strategi Kekhususan
+        </button>
+        <button onclick="switchTab('aktivitas')" id="tab-aktivitas" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-600 hover:bg-stone-100">
+          ⚽ Bank Aktivitas per Jenjang
+        </button>
+        <button onclick="switchTab('evaluasi')" id="tab-evaluasi" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-600 hover:bg-stone-100">
+          📊 Risiko & Rubrik Penilaian
+        </button>
+        <button onclick="switchTab('rpp')" id="tab-rpp" class="tab-btn px-3 py-1.5 rounded-lg whitespace-nowrap text-slate-600 hover:bg-stone-100">
+          📋 RPP & Checklist Guru
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER CONTENT -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- SECTION 1: LANDASAN & LITERASI FISIK -->
+    <section id="sec-landasan" class="space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+          <span>📖</span> Landasan Pendidikan Jasmani Adaptif & Literasi Fisik
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+          Modul ini memaparkan landasan filosofis Pendidikan Jasmani Adaptif berdasarkan pemikiran Rebecca Foster MBE & Lerverne Barber (2021). Penjas Adaptif bukanlah olahraga yang diperkecil (*watered-down PE*), melainkan pembelajaran berkualitas tinggi yang disesuaikan agar setiap anak dapat berpartisipasi sesuai potensinya secara bermakna.
+        </p>
+
+        <!-- 4 Prinsip Utama Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div class="bg-emerald-50/60 border border-emerald-200 p-4 rounded-xl">
+            <div class="text-2xl mb-1">👤</div>
+            <h3 class="font-bold text-emerald-900 text-sm mb-1">1. Person-Centered</h3>
+            <p class="text-xs text-emerald-800">Berpusat pada kemampuan dan keunikan gaya belajar setiap peserta didik.</p>
+          </div>
+          <div class="bg-sky-50/60 border border-sky-200 p-4 rounded-xl">
+            <div class="text-2xl mb-1">💪</div>
+            <h3 class="font-bold text-sky-900 text-sm mb-1">2. Strengths-Based</h3>
+            <p class="text-xs text-sky-800">Fokus pada kekuatan, minat, dan potensi anak, bukan pada keterbatasannya.</p>
+          </div>
+          <div class="bg-amber-50/60 border border-amber-200 p-4 rounded-xl">
+            <div class="text-2xl mb-1">📈</div>
+            <h3 class="font-bold text-amber-900 text-sm mb-1">3. High Expectation</h3>
+            <p class="text-xs text-amber-800">Memiliki ekspektasi positif yang tinggi dan terukur untuk perkembangan fisik anak.</p>
+          </div>
+          <div class="bg-indigo-50/60 border border-indigo-200 p-4 rounded-xl">
+            <div class="text-2xl mb-1">🎉</div>
+            <h3 class="font-bold text-indigo-900 text-sm mb-1">4. Joyful Participation</h3>
+            <p class="text-xs text-indigo-800">Menciptakan pengalaman bergerak yang menyenangkan, aman, dan inklusif.</p>
+          </div>
+        </div>
+
+        <!-- Social Model vs Medical Model & Chart Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <h3 class="font-bold text-slate-800 text-sm mb-2">Perbandingan Model Pendekatan Disabilitas</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="bg-red-50 p-3 rounded-lg border border-red-200">
+                  <span class="font-bold text-red-800 block mb-1">❌ Model Medis</span>
+                  <p class="text-red-700">Memandang disabilitas sebagai "kerusakan" internal tubuh anak yang harus disembuhkan atau diperbaiki secara klinis.</p>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                  <span class="font-bold text-emerald-800 block mb-1">✅ Model Sosial (Direkomendasikan)</span>
+                  <p class="text-emerald-700">Memandang hambatan terjadi karena lingkungan dan instruksi yang belum diadaptasi. Tugas guru adalah meruntuhkan hambatan lingkungan.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+              <h3 class="font-bold text-slate-800 text-sm mb-2">4 Domain Literasi Fisik (Physical Literacy)</h3>
+              <p class="text-xs text-slate-600 mb-2">Literasi fisik merupakan perjalanan seumur hidup mencakup pengembangan domain Afektif, Fisik, Kognitif, dan Perilaku.</p>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <span class="px-2.5 py-1 bg-rose-100 text-rose-800 rounded-full font-medium">Afektif: Kepercayaan Diri & Motivasi</span>
+                <span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full font-medium">Fisik: Keterampilan Gerak Dasar</span>
+                <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full font-medium">Kognitif: Pemahaman Aturan & Taktik</span>
+                <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full font-medium">Perilaku: Partisipasi Aktif Mandiri</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chart.js Domain Container -->
+          <div class="lg:col-span-5 bg-stone-50 p-4 rounded-xl border border-stone-200 text-center">
+            <h3 class="font-bold text-slate-800 text-sm mb-1">Keseimbangan Domain Literasi Fisik</h3>
+            <p class="text-xs text-slate-500 mb-3">Distribusi fokus pembelajaran Penjas Adaptif</p>
+            <div class="chart-container">
+              <canvas id="literacyChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: KERANGKA MODIFIKASI (STEP & TREE) -->
+    <section id="sec-modifikasi" class="space-y-6 hidden">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+          <span>🛠️</span> Kerangka Kerja Modifikasi Aktivitas (STEP & TREE)
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+          Gunakan dua model teruji ini untuk merancang modifikasi pembelajaran jasmani adaptif secara efisien dan sistematis sesuai kondisi lapangan.
+        </p>
+
+        <!-- Toggle selector STEP vs TREE -->
+        <div class="flex justify-center mb-6">
+          <div class="bg-stone-100 p-1 rounded-xl inline-flex space-x-2 text-xs sm:text-sm font-semibold">
+            <button onclick="toggleFramework('step')" id="btn-fw-step" class="px-5 py-2 rounded-lg bg-emerald-600 text-white shadow-sm transition-all">
+              Model S-T-E-P
+            </button>
+            <button onclick="toggleFramework('tree')" id="btn-fw-tree" class="px-5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all">
+              Model T-R-E-E
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP Framework Display -->
+        <div id="fw-step-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-gradient-to-b from-emerald-50 to-white border border-emerald-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-emerald-600 mb-2">S</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">SPACE (Ruang)</h3>
+            <p class="text-xs text-slate-600 mb-3">Penyesuaian batas, ukuran, dan permukaan area permainan.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Perkecil/perbesar ukuran lapangan.</li>
+              <li>Beri batas taktil (tali lakban) untuk tunanetra.</li>
+              <li>Gunakan permukaan rata untuk kursi roda.</li>
+              <li>Sediakan *Quiet Zone* (area tenang).</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-sky-50 to-white border border-sky-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-sky-600 mb-2">T</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">TASK (Tugas)</h3>
+            <p class="text-xs text-slate-600 mb-3">Penyesuaian aturan, tempo, atau kompleksitas gerakan.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Ubah gerakan lari menjadi jalan atau merangkak.</li>
+              <li>Sederhanakan instruksi menjadi 1 langkah per waktu.</li>
+              <li>Berikan opsi lempar atas atau bawah tangan.</li>
+              <li>Bolehkan pantulan bola tambahan.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-amber-50 to-white border border-amber-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-amber-600 mb-2">E</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">EQUIPMENT (Alat)</h3>
+            <p class="text-xs text-slate-600 mb-3">Modifikasi peralatan olahraga agar sesuai kemampuan fisik.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Gunakan bola bersuara (bel/kerincing).</li>
+              <li>Pilih bola busa lembut atau *beanbag*.</li>
+              <li>Gunakan pemukul bermuka lebar / gagang pendek.</li>
+              <li>Gunakan sasaran ring/keranjang lebih rendah.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-indigo-50 to-white border border-indigo-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-indigo-600 mb-2">P</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">PEOPLE (Orang)</h3>
+            <p class="text-xs text-slate-600 mb-3">Penyesuaian dinamika kelompok dan sistem pendampingan.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Terapkan *Buddy System* (pasangan sebaya).</li>
+              <li>Ubah jumlah pemain dalam satu tim.</li>
+              <li>Tetapkan peran khusus (misal: pencatat skor visual).</li>
+              <li>Pendampingan 1-on-1 untuk hambatan berat.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- TREE Framework Display (Hidden by default) -->
+        <div id="fw-tree-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 hidden">
+          <div class="bg-gradient-to-b from-teal-50 to-white border border-teal-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-teal-600 mb-2">T</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">TEACHING STYLE</h3>
+            <p class="text-xs text-slate-600 mb-3">Gaya mengajar dan cara berkomunikasi guru.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Gunakan instruksi visual & *Visual Schedule*.</li>
+              <li>Gunakan isyarat tangan atau bahasa isyarat.</li>
+              <li>Demonstrasi fisik yang jelas dan bertahap.</li>
+              <li>Berikan pujian spesifik dan langsung.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-purple-50 to-white border border-purple-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-purple-600 mb-2">R</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">RULES</h3>
+            <p class="text-xs text-slate-600 mb-3">Fleksibilitas aturan permainan formal.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Izinkan bola memantul 2-3 kali sebelum dipukul.</li>
+              <li>Kurangi durasi sesi untuk mencegah *overload*.</li>
+              <li>Beri bonus poin untuk partisipasi aktif.</li>
+              <li>Izinkan pergerakan duduk di lantai.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-orange-50 to-white border border-orange-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-orange-600 mb-2">E</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">EQUIPMENT</h3>
+            <p class="text-xs text-slate-600 mb-3">Penggunaan alat bantu fisik & aksesoris adaptif.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Ramp peluncur bola untuk tunadaksa berat.</li>
+              <li>Matras empuk di zona garis finish.</li>
+              <li>Bendera warna pengganti peluit tajam.</li>
+              <li>Penutup telinga (*eardefender*) untuk autis.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-b from-rose-50 to-white border border-rose-200 p-5 rounded-2xl shadow-sm">
+            <div class="text-3xl font-extrabold text-rose-600 mb-2">E</div>
+            <h3 class="font-bold text-slate-900 text-base mb-1">ENVIRONMENT</h3>
+            <p class="text-xs text-slate-600 mb-3">Kondisi lingkungan fisik dan lingkungan sosial.</p>
+            <ul class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>Atur pencahayaan agar cukup dan tidak silau.</li>
+              <li>Minimalkan distraksi suara gema ruangan.</li>
+              <li>Sediakan zona tenang di sudut lapangan.</li>
+              <li>Ciptakan iklim penerimaan tanpa diskriminasi.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: STRATEGI KHUSUS BEBERAPA KEKHUSUSAN -->
+    <section id="sec-disabilitas" class="space-y-6 hidden">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+          <span>🎯</span> Strategi Spesifik Berdasarkan Jenis Kekhususan (Disabilitas)
+        </h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+          Setiap jenis kekhususan memiliki karakteristik, kebutuhan utama, serta rekomendasi adaptasi yang berbeda. Klik jenis kekhususan di bawah ini untuk mempelajari strategi praktisnya:
+        </p>
+
+        <!-- Dynamic Tabs for Disability Selection -->
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar mb-6 pb-2 border-b border-stone-200">
+          <button onclick="selectDisability('netra')" id="dis-netra" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm whitespace-nowrap">
+            👨‍🦯 Disabilitas Netra
+          </button>
+          <button onclick="selectDisability('rungu')" id="dis-rungu" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">
+            🧏 Disabilitas Rungu
+          </button>
+          <button onclick="selectDisability('daksa')" id="dis-daksa" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">
+            👩‍🦽 Disabilitas Daksa
+          </button>
+          <button onclick="selectDisability('grahita')" id="dis-grahita" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">
+            🧠 Disabilitas Grahita
+          </button>
+          <button onclick="selectDisability('autis')" id="dis-autis" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">
+            🧩 Spektrum Autisme
+          </button>
+          <button onclick="selectDisability('majemuk')" id="dis-majemuk" class="dis-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">
+            🤝 Hambatan Majemuk
+          </button>
+        </div>
+
+        <!-- Disability Details Card Displayed Dynamically -->
+        <div id="disabilityDetailCard" class="bg-stone-50 border border-stone-200 rounded-2xl p-6">
+          <!-- Content populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BANK AKTIVITAS BERBASIS DOMAIN & JENJANG -->
+    <section id="sec-aktivitas" class="space-y-6 hidden">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>⚽</span> Bank Aktivitas Praktis per Domain & Jenjang
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Filter Modul Pembelajaran Praktis sesuai Jenjang Pendidikan (TKLB, SDLB, SMPLB, SMALB) atau Domain Aktivitas.
+            </p>
+          </div>
+
+          <!-- Grade Level Filter Badges -->
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="filterGrade('ALL')" id="btn-grade-ALL" class="grade-filter-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white font-medium">Semua Jenjang</button>
+            <button onclick="filterGrade('TKLB')" id="btn-grade-TKLB" class="grade-filter-btn px-3 py-1.5 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 font-medium">TKLB</button>
+            <button onclick="filterGrade('SDLB')" id="btn-grade-SDLB" class="grade-filter-btn px-3 py-1.5 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 font-medium">SDLB</button>
+            <button onclick="filterGrade('SMPLB')" id="btn-grade-SMPLB" class="grade-filter-btn px-3 py-1.5 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 font-medium">SMPLB</button>
+            <button onclick="filterGrade('SMALB')" id="btn-grade-SMALB" class="grade-filter-btn px-3 py-1.5 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 font-medium">SMALB</button>
+          </div>
+        </div>
+
+        <!-- Domain Categories Filter Tabs -->
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar pb-3 mb-4 border-b border-stone-200 text-xs">
+          <button onclick="filterDomain('ALL')" id="dom-ALL" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 text-white whitespace-nowrap">Semua Domain</button>
+          <button onclick="filterDomain('atletik')" id="dom-atletik" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">🏃 Atletik Adaptif</button>
+          <button onclick="filterDomain('permainan')" id="dom-permainan" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">🏀 Permainan & Tim</button>
+          <button onclick="filterDomain('senam')" id="dom-senam" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">🤸 Senam & Kesadaran Tubuh</button>
+          <button onclick="filterDomain('tari')" id="dom-tari" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">💃 Tari & Ritmik</button>
+          <button onclick="filterDomain('oaa')" id="dom-oaa" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">🌲 Luar Ruangan (OAA)</button>
+          <button onclick="filterDomain('renang')" id="dom-renang" class="dom-btn px-3 py-1.5 rounded-lg font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200 whitespace-nowrap">🏊 Aktivitas Air / Renang</button>
+        </div>
+
+        <!-- Activity Grid Display -->
+        <div id="activityGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: KESELAMATAN, RISIKO & RUBRIK EVALUASI -->
+    <section id="sec-evaluasi" class="space-y-6 hidden">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span>📊</span> Manajemen Risiko & Rubrik Evaluasi Perkembangan Motorik
+          </h2>
+          <p class="text-sm text-slate-600">
+            Penilaian dalam PJOK Adaptif berfokus pada kemajuan individu berdasarkan 4 tingkat kemandirian. Modul ini juga menyediakan analisis risiko keselamatan lapangan.
+          </p>
+        </div>
+
+        <!-- Risk Matrix & PBS Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Risk Assessment Table -->
+          <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
+            <h3 class="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
+              <span>🛡️</span> Matriks Keselamatan & Mitigasi Risiko Lapangan
+            </h3>
+            <div class="overflow-x-auto text-xs">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-stone-300 text-stone-500 font-semibold">
+                    <th class="py-2 pr-2">Area Risiko</th>
+                    <th class="py-2 pr-2">Bahaya</th>
+                    <th class="py-2">Pencegahan / Mitigasi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-200 text-slate-700">
+                  <tr>
+                    <td class="py-2 pr-2 font-medium text-amber-900">Lantai / Area</td>
+                    <td class="py-2 pr-2">Licin, berlubang</td>
+                    <td class="py-2">Pita pembatas terang, matras di dinding, sterilkan area.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-2 font-medium text-amber-900">Sensori Overload</td>
+                    <td class="py-2 pr-2">Peluit tajam, gema</td>
+                    <td class="py-2">Gunakan peluit visual/isyarat tangan, siapkan *ear-muff*.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-2 font-medium text-amber-900">Kondisi Medis</td>
+                    <td class="py-2 pr-2">Kejang / Epilepsi</td>
+                    <td class="py-2">Pegang *medical alert sheet*, pendampingan 1-on-1 dekat air.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2 pr-2 font-medium text-amber-900">Kelelahan Fisik</td>
+                    <td class="py-2 pr-2">Dehidrasi / Overheat</td>
+                    <td class="py-2">Sesi minum tiap 10-15 menit, cermati warna kulit/napas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PBS Principles Card -->
+          <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200">
+            <h3 class="font-bold text-emerald-900 text-sm mb-2 flex items-center gap-2">
+              <span>🤝</span> Positive Behavior Support (PBS) & Transisi Sensori
+            </h3>
+            <ul class="text-xs text-emerald-800 space-y-2 list-disc list-inside">
+              <li><strong>Dukungan Visual Rutin:</strong> Tempel jadwal bergambar (Pemanasan ➔ Utama ➔ Minum ➔ Selesai).</li>
+              <li><strong>3 Aturan Sederhana:</strong> Kaki Aman (tidak menendang), Tangan Membantu (merawat alat), Dengarkan Isyarat Stop.</li>
+              <li><strong>Strategi Transisi & Overload:</strong> Sediakan *Quiet Zone* (area tenang berpadded) jika siswa mengalami kelelahan sensori. Gunakan latihan pernapasan meniup gelembung sabun imajiner.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interactive Level 1-4 Calculator & Rubric Table -->
+        <div class="bg-stone-50 p-5 rounded-2xl border border-stone-200">
+          <h3 class="font-bold text-slate-900 text-base mb-2">Kalkulator Interaktif Rubrik Penilaian Motorik Adaptif</h3>
+          <p class="text-xs text-slate-600 mb-4">Pilih tingkat kemampuan siswa pada indikator gerak untuk mengetahui Level Kemampuan Motorik (Level 1-4):</p>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- Form Input -->
+            <div class="md:col-span-6 space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Siswa:</label>
+                <input type="text" id="evalStudentName" placeholder="Contoh: Anisa / Budi" class="w-full text-xs p-2 bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Kemandirian Eksekusi Gerak:</label>
+                <select id="evalLevelSelect" onchange="calculateRubric()" class="w-full text-xs p-2 bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500">
+                  <option value="1">Level 1: Membutuhkan Bantuan Fisik Total (Full Physical Prompt)</option>
+                  <option value="2">Level 2: Membutuhkan Bantuan Sebagian / Isyarat Visual (Partial Prompt)</option>
+                  <option value="3">Level 3: Mandiri dengan Alat Modifikasi (Independent with Modified Gear)</option>
+                  <option value="4">Level 4: Mandiri Penuh & Mampu Menjadi Pendamping (*Buddy*)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Observasi Guru:</label>
+                <textarea id="evalNotes" rows="2" placeholder="Catatan kelebihan atau fokus tindak lanjut..." class="w-full text-xs p-2 bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+            </div>
+
+            <!-- Result Box -->
+            <div class="md:col-span-6 bg-white p-4 rounded-xl border border-stone-200 text-center space-y-2">
+              <span class="text-xs uppercase font-bold tracking-wider text-slate-400">Hasil Evaluasi Level</span>
+              <div id="evalResultBadge" class="text-2xl font-black text-emerald-600">LEVEL 1</div>
+              <p id="evalResultDesc" class="text-xs text-slate-600">
+                Siswa berpartisipasi dalam aktivitas dengan bantuan fisik penuh dari guru atau pendamping.
+              </p>
+              <div class="pt-2">
+                <button onclick="saveRubricRecord()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-sm">
+                  Simpan Catatan Observasi
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Saved Evaluation Records List -->
+          <div id="evalRecordsContainer" class="mt-6 pt-4 border-t border-stone-200 hidden">
+            <h4 class="font-bold text-xs text-slate-700 mb-2">Riwayat Evaluasi Siswa Terimpan:</h4>
+            <div id="evalRecordsList" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: CHECKLIST GURU & GENERATOR RPP -->
+    <section id="sec-rpp" class="space-y-6 hidden">
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span>📋</span> Checklist Persiapan Guru & Template RPP PJOK Adaptif
+          </h2>
+          <p class="text-sm text-slate-600">
+            Gunakan daftar centang harian untuk memastikan persiapan lapangan dan gunakan template Rencana Pelaksanaan Pembelajaran (RPP) Modifikasi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Daily Pre-Class Checklist -->
+          <div class="lg:col-span-5 bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm mb-1 flex items-center gap-2">
+              <span>✅</span> Checklist Persiapan Sebelum Kelas
+            </h3>
+            <p class="text-xs text-slate-500 mb-2">Centang setiap kriteria sebelum sesi dimulai:</p>
+
+            <div class="space-y-2 text-xs text-slate-700">
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Data kesehatan refreshed (cek kondisi epilepsi/fit harian).</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Aktivitas sesuai jenjang (TKLB/SDLB/SMPLB/SMALB).</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Peralatan teradaptasi siap (bola bersuara, beanbag, matras).</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Lingkungan aman (bebas benda tajam & kabel melintang).</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Jadwal Visual terpasang di papan komunikasi.</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Sistem Buddy aktif (asisten/guru tahu peran spesifik).</span>
+              </label>
+              <label class="flex items-start gap-2 bg-white p-2 rounded-lg border border-stone-200 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded text-emerald-600 focus:ring-emerald-500">
+                <span>Area Tenang (*Quiet Zone*) siap digunakan.</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- RPP Interactive View / Template -->
+          <div class="lg:col-span-7 bg-stone-50 p-5 rounded-2xl border border-stone-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <span>📄</span> Template RPP PJOK Adaptif Terstruktur
+              </h3>
+              <button onclick="copyRPP()" class="text-xs bg-stone-200 hover:bg-stone-300 text-slate-700 px-2.5 py-1 rounded-md font-semibold">
+                📋 Salin Teks RPP
+              </button>
+            </div>
+
+            <div id="rppTextContent" class="bg-white p-4 rounded-xl border border-stone-200 font-mono text-xs text-slate-800 space-y-3 overflow-y-auto max-h-96">
+              <p class="font-bold text-center border-b pb-2 text-emerald-800">RENCANA PELAKSANAAN PEMBELAJARAN (RPP) PJOK ADAPTIF</p>
+              
+              <div>
+                <p><strong>Mata Pelajaran:</strong> PJOK Adaptif</p>
+                <p><strong>Jenjang / Kelas:</strong> SDLB / Autisme & Tunagrahita</p>
+                <p><strong>Materi Utama:</strong> Keterampilan Lempar Tangkap & Koordinasi</p>
+                <p><strong>Durasi:</strong> 2 x 35 Menit</p>
+              </div>
+
+              <div>
+                <p class="font-bold text-slate-900">I. PROFIL PESERTA DIDIK:</p>
+                <p>- Mayoritas membutuhkan instruksi visual terstruktur.</p>
+                <p>- 2 Siswa sensitif suara nyaring (sensory overload).</p>
+                <p>- 1 Siswa menggunakan walker (alat bantu jalan).</p>
+              </div>
+
+              <div>
+                <p class="font-bold text-slate-900">II. TUJUAN PEMBELAJARAN:</p>
+                <p>1. Melempar beanbag ke target sasaran 2 meter.</p>
+                <p>2. Menunjukkan rasa senang & bergantian memakai alat.</p>
+              </div>
+
+              <div>
+                <p class="font-bold text-slate-900">III. MODIFIKASI STRATEGI (S-T-E-P):</p>
+                <p>- Space: Lapangan indoor, batas lakban kuning terang.</p>
+                <p>- Task: Bebas memilih gaya lempar (atas/bawah tangan).</p>
+                <p>- Equipment: Beanbag warna cerah & bola busa lembut.</p>
+                <p>- People: Sistem pendampingan Buddy System berpasangan.</p>
+              </div>
+
+              <div>
+                <p class="font-bold text-slate-900">IV. SKENARIO PEMBELAJARAN:</p>
+                <p><strong>A. Pendahuluan (10 Menit):</strong> Baris melingkar, tunjukkan Visual Schedule, pemanasan lagu lambat.</p>
+                <p><strong>B. Inti (45 Menit):</strong> Stasiun 1 (Lempar Keranjang), Stasiun 2 (Oper Berpasangan), Stasiun 3 (Lempar Target Papan).</p>
+                <p><strong>C. Penutup (15 Menit):</strong> Pendinginan meniup gelembung sabun imajiner, refleksi Kartu Emosi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- DETAIL MODAL FOR ACTIVITIES -->
+  <div id="activityModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-xl border border-stone-200">
+      <div class="flex justify-between items-start border-b border-stone-100 pb-3">
+        <div>
+          <span id="modalGradeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">JENJANG</span>
+          <h3 id="modalTitle" class="text-lg font-bold text-slate-900 mt-1">Judul Aktivitas</h3>
+        </div>
+        <button onclick="closeModal()" class="text-stone-400 hover:text-slate-600 text-xl font-bold">✕</button>
+      </div>
+
+      <div id="modalBody" class="space-y-3 text-xs sm:text-sm text-slate-700">
+        <!-- Dynamically injected via JS -->
+      </div>
+
+      <div class="pt-3 border-t border-stone-100 text-right">
+        <button onclick="closeModal()" class="px-4 py-2 bg-stone-200 hover:bg-stone-300 text-slate-700 rounded-lg text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-stone-200 py-6 mt-12 text-xs text-center text-slate-500">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-medium text-slate-700">Panduan Praktis Penjas Adaptif SLB</p>
+      <p class="mt-1">Disadur dari *Physical Education for Young People with Disabilities* karya Rebecca Foster MBE & Lerverne Barber (Routledge, 2021)</p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // DATA BASE - DISABILITIES
+    const disabilityData = {
+      netra: {
+        title: "Disabilitas Netra (Hambatan Penglihatan)",
+        needs: "Orientasi ruang, stimulasi auditori/taktil, dan kepastian tata letak lingkungan.",
+        adaptations: [
+          "Gunakan bola dengan kerincing/bel di dalamnya.",
+          "Gunakan tali pemandu (guide runner rope) atau pendamping (buddy).",
+          "Berikan instruksi verbal deskriptif berpola jarum jam ('Lari ke arah pukul 12').",
+          "Tandai batas lapangan dengan tekstur berbeda (tali yang diisolasi di lantai)."
+        ],
+        icon: "👨‍🦯"
+      },
+      rungu: {
+        title: "Disabilitas Rungu (Hambatan Pendengaran)",
+        needs: "Kejelasan instruksi visual, isyarat tangan, dan pola gerakan terstruktur.",
+        adaptations: [
+          "Gunakan bendera berwarna atau lampu kilat sebagai pengganti peluit tajam.",
+          "Posisikan wajah sejajar mata siswa saat berbicara (pencahayaan memadai).",
+          "Gunakan gambar visual / kartu instruksi (flashcards).",
+          "Gunakan demonstrasi fisik langsung berpasangan."
+        ],
+        icon: "🧏"
+      },
+      daksa: {
+        title: "Disabilitas Daksa (Hambatan Motorik & Pengguna Kursi Roda)",
+        needs: "Aksesibilitas area, fleksibilitas postur, dan modifikasi alat jangkauan.",
+        adaptations: [
+          "Sesuaikan ketinggian net/ring/sasaran lebih rendah (1.5 - 2 meter).",
+          "Permukaan lapangan harus rata dan keras (semen halus atau parquet indoor).",
+          "Izinkan bola memantul 2-3 kali sebelum dipukul.",
+          "Gunakan ramp peluncur bola untuk hambatan motorik berat."
+        ],
+        icon: "👩‍🦽"
+      },
+      grahita: {
+        title: "Disabilitas Grahita (Hambatan Intelektual)",
+        needs: "Instruksi singkat (satu langkah per waktu), pengulangan (repetition), dan umpan balik langsung.",
+        adaptations: [
+          "Pecah gerakan kompleks menjadi langkah-langkah kecil (task analysis).",
+          "Gunakan contoh konkret dibanding konsep abstrak.",
+          "Berikan pujian positif spesifik secara langsung.",
+          "Sediakan jadwal bergambar urutan aktivitas."
+        ],
+        icon: "🧠"
+      },
+      autis: {
+        title: "Spektrum Autisme (Autistic Spectrum Condition - ASC)",
+        needs: "Rutinitas terprediksi, manajemen beban sensori, dan struktur visual.",
+        adaptations: [
+          "Gunakan Visual Schedule (Gambar: Pemanasan ➔ Utama ➔ Pendinginan).",
+          "Sediakan Eardefender (penutup telinga) jika lingkungan bising.",
+          "Sediakan Safe Space / Quiet Zone jika mengalami kelelahan sensori.",
+          "Hindari perubahan aturan yang mendadak tanpa pemberitahuan."
+        ],
+        icon: "🧩"
+      },
+      majemuk: {
+        title: "Hambatan Majemuk (Multiple Disabilities)",
+        needs: "Kombinasi stimulasi multi-sensori, alat bantu postur, dan pendampingan 1-on-1.",
+        adaptations: [
+          "Gunakan stimulasi taktil-auditori secara bersamaan.",
+          "Fokus pada aktivitas pasif-aktif di atas matras busa atau bola kacang (*peanut ball*).",
+          "Sediakan posisi tubuh aman dengan bantal penyangga khusus.",
+          "Prioritaskan kenyamanan fisik dan eksplorasi sensori ringan."
+        ],
+        icon: "🤝"
+      }
+    };
+
+    // DATA BASE - ACTIVITIES
+    const activities = [
+      {
+        id: "act-1",
+        title: "Menjadi Hewan di Hutan",
+        grade: "TKLB",
+        domain: "atletik",
+        domainName: "Atletik Adaptif",
+        target: "TKLB (Autisme, Tunagrahita, Tunanetra, Tunadaksa Ringan)",
+        purpose: "Melatih gerak lokomotor dasar (merangkak, melompat, jinjit) dan imajinasi gerak.",
+        equipment: "Matras bergambar hewan, topeng busa, musik latar.",
+        steps: [
+          "Guru memperlihatkan kartu gambar hewan (Kelinci, Kanguru, Ular, Beruang).",
+          "Saat musik diputar, siswa menirukan gerakan hewan melintasi matras.",
+          "Kelinci/Kanguru: Melompat 2 kaki.",
+          "Ular: Merayap meliuk di matras.",
+          "Beruang: Merangkak dengan tangan dan kaki lurus."
+        ],
+        stepModification: "Space: Matras empuk penuh. Equipment: Tambahkan bel/lonceng pemandu untuk Tunanetra."
+      },
+      {
+        id: "act-2",
+        title: "Lari Berbisik Suara",
+        grade: "SDLB",
+        domain: "atletik",
+        domainName: "Atletik Adaptif",
+        target: "SDLB (Tunanetra, Tunagrahita, Autisme)",
+        purpose: "Mengembangkan kecepatan lari lurus dan kesadaran spasial auditori.",
+        equipment: "Bel, lonceng, peluit lembut, matras garis finish.",
+        steps: [
+          "Siswa berdiri di garis start.",
+          "Guru / Buddy berdiri di garis finish (10-15m) membunyikan bel konsisten.",
+          "Siswa berlari menuju sumber suara.",
+          "Garis finish ditandai matras empuk di lantai sebagai indikator taktil berhenti."
+        ],
+        stepModification: "Space: Jarak 5m untuk pemula. Equipment: Gunakan guide line dengan ring genggam."
+      },
+      {
+        id: "act-3",
+        title: "Estafet Lempar Tepat Berzona",
+        grade: "SMPLB",
+        domain: "atletik",
+        domainName: "Atletik Adaptif",
+        target: "SMPLB & SMALB (Seluruh Kekhususan)",
+        purpose: "Akurasi lemparan, kekuatan lengan, dan kerja sama tim.",
+        equipment: "Beanbag, bola bersuara, papan sasaran (10, 20, 50 poin).",
+        steps: [
+          "Dibagi 2 tim, setiap siswa memegang 2 beanbag.",
+          "Zona Dekat (1m) = 10 Poin, Zona Sedang (2.5m) = 20 Poin, Zona Jauh (4m) = 50 Poin.",
+          "Siswa memilih zona sesuai tingkat keyakinan kemampuannya.",
+          "Siswa kursi roda berat menggunakan ramp peluncur."
+        ],
+        stepModification: "Equipment: Gunakan sasaran papan skor visual besar dengan warna kontras."
+      },
+      {
+        id: "act-4",
+        title: "Lampu Merah Lampu Hijau Sensori",
+        grade: "TKLB",
+        domain: "permainan",
+        domainName: "Permainan & Tim",
+        target: "TKLB & SDLB (Autisme, Tunagrahita, Tunarungu)",
+        purpose: "Melatih kontrol inhibisi (kemampuan berhenti/jalan) dan respon gerak.",
+        equipment: "Kartu Lingkaran Merah & Hijau, Bendera Warna, Drum/Tamborin.",
+        steps: [
+          "Guru berdiri membelakangi siswa di ujung lapangan.",
+          "Saat Guru mengangkat Kartu Hijau (atau ketuk drum cepat), siswa maju.",
+          "Saat Guru berbalik & mengangkat Kartu Merah (atau ketuk drum berhenti), siswa membeku (freeze).",
+          "Siswa tunarungu fokus pada kartu visual."
+        ],
+        stepModification: "Rules: Tidak ada sistem gugur, siswa yang terlambat berhenti hanya melangkah 1 langkah ke belakang."
+      },
+      {
+        id: "act-5",
+        title: "Boccia Modifikasi Paralimpik",
+        grade: "SDLB",
+        domain: "permainan",
+        domainName: "Permainan & Tim",
+        target: "SDLB, SMPLB, SMALB (Tunadaksa, Cerebral Palsy, Umum)",
+        purpose: "Akurasi lemparan, taktik posisi, dan inklusi total.",
+        equipment: "Bola Boccia / bola kaos kaki padat, Bola Jack putih.",
+        steps: [
+          "Lempar bola Jack putih ke tengah lapangan.",
+          "Pemain secara bergantian melempar bola merah/biru mereka.",
+          "Tujuannya mendudukkan bola tim sedekat mungkin ke bola Jack putih.",
+          "Dapat dimainkan dari posisi duduk kursi roda."
+        ],
+        stepModification: "Task: Menggunakan ramp peluncur bagi siswa yang tidak dapat mengayunkan lengan."
+      },
+      {
+        id: "act-6",
+        title: "Goalball Sederhana & Taktis",
+        grade: "SMPLB",
+        domain: "permainan",
+        domainName: "Permainan & Tim",
+        target: "SMPLB & SMALB (Inklusif Total - Tunanetra & Awas)",
+        purpose: "Melatih pendengaran spasial, orientasi taktil, dan pertahanan tubuh.",
+        equipment: "Bola Goalball (bersuara bel), blindfold (penutup mata), garis lakban bertali.",
+        steps: [
+          "Semua siswa memakai penutup mata (blindfold) agar setara.",
+          "Garis batas diberi tali di bawah lakban sebagai indikator taktil rabaan tangan/kaki.",
+          "Siswa menggelindingkan bola bersuara ke gawang lawan.",
+          "Tim lawan mendengarkan kedatangan bola lalu merebahkan badan menyamping menghalau bola."
+        ],
+        stepModification: "Space: Gunakan matras samping untuk pendaratan tubuh yang aman."
+      },
+      {
+        id: "act-7",
+        title: "Jelajah Keseimbangan Sensori",
+        grade: "SDLB",
+        domain: "senam",
+        domainName: "Senam & Kesadaran Tubuh",
+        target: "TKLB & SDLB (Seluruh Kekhususan)",
+        purpose: "Melatih keseimbangan vestibular, proprioseptif, dan pendaratan aman.",
+        equipment: "Balk keseimbangan rendah (10cm), ubin sensori bertekstur, matras empuk.",
+        steps: [
+          "Siswa berjalan melintasi balk keseimbangan.",
+          "Sisi balk diberi lakban garis cerah atau pemandu dinding rendah.",
+          "Di ujung balk, siswa melompat dan mendarat aman (safe landing) dengan dua kaki menekuk lutut menyerap benturan."
+        ],
+        stepModification: "Equipment: Berikan pegangan tangan guru/buddy jika keseimbangan masih lemah."
+      },
+      {
+        id: "act-8",
+        title: "Sirkuit Kebugaran Postural Mandiri",
+        grade: "SMALB",
+        domain: "senam",
+        domainName: "Senam & Kesadaran Tubuh",
+        target: "SMALB (Tunagrahita, Tunadaksa Ringan, Autisme)",
+        purpose: "Kekuatan otot inti (core strength), kebugaran mandiri vokasional.",
+        equipment: "Matras, Peanut Ball (bola kacang), Step-Up box, Resistance Band.",
+        steps: [
+          "Stasiun A: Modified Plank di matras (20 detik).",
+          "Stasiun B: Peanut Ball Balance (Duduk menyeimbangkan badan di atas bola kacang).",
+          "Stasiun C: Step-Up pada tangga kayu pengaman (10x).",
+          "Stasiun D: Peregangan dinamis menggunakan pita elastis."
+        ],
+        stepModification: "Teaching Style: Gunakan kartu petunjuk bergambar di setiap stasiun sirkuit."
+      },
+      {
+        id: "act-9",
+        title: "Tari Parasut Ritmik Kelompok",
+        grade: "TKLB",
+        domain: "tari",
+        domainName: "Tari & Ritmik",
+        target: "TKLB & SDLB (Seluruh Kekhususan)",
+        purpose: "Kerja sama kelompok, kesadaran ritme musik, dan instruksi spasial.",
+        equipment: "Kain parasut warna-warni besar dengan pegangan tepi, musik irama.",
+        steps: [
+          "Seluruh kelas memegang tepi kain parasut bersama-sama secara melingkar.",
+          "Musik Lambat: Menggerakkan kain bergelombang kecil dan pelan.",
+          "Musik Cepat: Mengocok kain parasut dengan cepat.",
+          "Isyarat 'Tinggi': Mengangkat parasut ke atas lalu masuk ke bawah parasut ('Membuat Gua')."
+        ],
+        stepModification: "People: Siswa kursi roda diposisikan di sela pegangan kain utama dengan pendamping."
+      },
+      {
+        id: "act-10",
+        title: "Cermin Menari (Mirroring Dance)",
+        grade: "SMPLB",
+        domain: "tari",
+        domainName: "Tari & Ritmik",
+        target: "SMPLB & SMALB (Inklusif Berpasangan)",
+        purpose: "Kesadaran tubuh, ekspresi gerak, dan imitasi motorik.",
+        equipment: "Musik tempo sedang, pemutar audio.",
+        steps: [
+          "Format berpasangan (Siswa A dan Siswa B).",
+          "Siswa A membuat gerakan tubuh perlahan (mengayun tangan, memutar bahu).",
+          "Siswa B menirukan gerakan tersebut layaknya cermin.",
+          "Lakukan pergantian peran setelah 2 menit.",
+          "Untuk Tunanetra: Lakukan kontak tangan lembut untuk merespon arah gerak."
+        ],
+        stepModification: "Task: Pengguna kursi roda fokus pada ekspresi lengan, torso, dan mimik wajah."
+      },
+      {
+        id: "act-11",
+        title: "Perburuan Sensori Alam",
+        grade: "SDLB",
+        domain: "oaa",
+        domainName: "Luar Ruangan (OAA)",
+        target: "TKLB & SDLB (Autisme, Tunagrahita, Tunanetra)",
+        purpose: "Eksplorasi outdoor, pengayaan persepsi taktil, dan navigasi lingkungan.",
+        equipment: "Peta bergambar, kantong kumpul sensori, kartu petunjuk.",
+        steps: [
+          "Siswa dibagi dalam kelompok inklusif (buddy system).",
+          "Setiap kelompok diberi peta bergambar lokasi pos di taman sekolah.",
+          "Pos 1: Meraba dan menemukan daun bertekstur kasar.",
+          "Pos 2: Mendengarkan dan mencatat suara alam (burung, angin).",
+          "Pos 3: Menyusun batu kecil membentuk jalur lurus."
+        ],
+        stepModification: "Space: Rute ramah aksesibilitas tanpa perintangan curam."
+      },
+      {
+        id: "act-12",
+        title: "Navigasi Jelajah Komunitas",
+        grade: "SMALB",
+        domain: "oaa",
+        domainName: "Luar Ruangan (OAA)",
+        target: "SMPLB & SMALB (Persiapan Transisi Vokasional)",
+        purpose: "Orientasi lingkungan umum, kebugaran jalan kaki harian, dan kemandirian.",
+        equipment: "Peta rute lingkungan luar sekolah, smart-watch/pedometer.",
+        steps: [
+          "Siswa berjalan dalam kelompok menelusuri rute trotoar luar sekolah yang aman.",
+          "Mengidentifikasi fasilitas ramah disabilitas (guiding block, ramp, penyeberangan jalan).",
+          "Mencatat jumlah langkah target harian (misal: 3000 langkah).",
+          "Evaluasi kemandirian navigasi."
+        ],
+        stepModification: "People: Didampingi guru di barisan depan dan belakang barisan."
+      },
+      {
+        id: "act-13",
+        title: "Aklimatisasi & Kontrol Napas Sensori Air",
+        grade: "TKLB",
+        domain: "renang",
+        domainName: "Aktivitas Air / Renang",
+        target: "TKLB & SDLB (Pemula / Adaptasi Air)",
+        purpose: "Menghilangkan rasa takut air & melatih kontrol pernapasan.",
+        equipment: "Mainan terapung warna cerah, sedotan, bola pingpong.",
+        steps: [
+          "Siswa duduk di tepi kolam dangkal (kedalaman 30-50 cm).",
+          "Meniup bola pingpong di atas permukaan air agar bergerak maju.",
+          "Memasukkan mulut & hidung ke dalam air membuat gelembung (blowing bubbles)."
+        ],
+        stepModification: "Environment: Suhu air hangat kondusif untuk siswa dengan sensitivitas taktil tinggi."
+      },
+      {
+        id: "act-14",
+        title: "Terapung Bintang & Meluncur Mandiri",
+        grade: "SMALB",
+        domain: "renang",
+        domainName: "Aktivitas Air / Renang",
+        target: "SMPLB & SMALB (Lanjutan Renang Adaptif)",
+        purpose: "Relaksasi otot, dorongan tungkai mandiri, dan efisiensi gerak di air.",
+        equipment: "Noodle float (pelampung sosis), kickboard.",
+        steps: [
+          "Siswa melakukan Starfish Back Float (terapung terlentang) dengan pelampung sosis minimal.",
+          "Melakukan luncuran dari dinding kolam dengan dorongan dua kaki.",
+          "Siswa SMALB diajarkan gaya bebas modifikasi atau gaya dada adaptif."
+        ],
+        stepModification: "Equipment: Pelampung busa disesuaikan dengan derajat dorongan tubuh."
+      }
+    ];
+
+    // STATE MANAGEMENT
+    let currentGradeFilter = 'ALL';
+    let currentDomainFilter = 'ALL';
+    let savedRecords = [];
+
+    // INITIALIZATION ON DOM LOADED
+    document.addEventListener('DOMContentLoaded', () => {
+      initLiteracyChart();
+      renderDisabilityDetail('netra');
+      renderActivities();
+      calculateRubric();
+    });
+
+    // NAVIGATION TAB SWITCHER
+    function switchTab(tabId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white', 'font-semibold');
+        btn.classList.add('text-slate-600', 'hover:bg-stone-100');
+      });
+
+      document.getElementById(`sec-${tabId}`).classList.remove('hidden');
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.classList.add('bg-emerald-600', 'text-white', 'font-semibold');
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-stone-100');
+    }
+
+    // CHART.JS INITIALIZATION (PHYSICAL LITERACY DOMAINS)
+    function initLiteracyChart() {
+      const ctx = document.getElementById('literacyChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Afektif', 'Fisik', 'Kognitif', 'Perilaku'],
+          datasets: [{
+            label: 'Keseimbangan Domain Penjas Adaptif (%)',
+            data: [25, 30, 20, 25],
+            backgroundColor: [
+              'rgba(244, 63, 94, 0.7)',  // Afektif Rose
+              'rgba(14, 165, 233, 0.7)', // Fisik Sky
+              'rgba(245, 158, 11, 0.7)', // Kognitif Amber
+              'rgba(16, 185, 129, 0.7)'  // Perilaku Emerald
+            ],
+            borderColor: [
+              'rgb(244, 63, 94)',
+              'rgb(14, 165, 233)',
+              'rgb(245, 158, 11)',
+              'rgb(16, 185, 129)'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` Alokasi Fokus: ${context.raw}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 40,
+              ticks: {
+                callback: function(val) { return val + '%'; },
+                font: { size: 10 }
+              }
+            },
+            x: {
+              ticks: { font: { size: 11, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    // FRAMEWORK TOGGLE (STEP vs TREE)
+    function toggleFramework(fw) {
+      const stepBtn = document.getElementById('btn-fw-step');
+      const treeBtn = document.getElementById('btn-fw-tree');
+      const stepContainer = document.getElementById('fw-step-container');
+      const treeContainer = document.getElementById('fw-tree-container');
+
+      if (fw === 'step') {
+        stepBtn.className = "px-5 py-2 rounded-lg bg-emerald-600 text-white shadow-sm transition-all";
+        treeBtn.className = "px-5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+        stepContainer.classList.remove('hidden');
+        treeContainer.classList.add('hidden');
+      } else {
+        treeBtn.className = "px-5 py-2 rounded-lg bg-emerald-600 text-white shadow-sm transition-all";
+        stepBtn.className = "px-5 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition-all";
+        treeContainer.classList.remove('hidden');
+        stepContainer.classList.add('hidden');
+      }
+    }
+
+    // DISABILITY PROFILE TAB SELECTOR
+    function selectDisability(key) {
+      document.querySelectorAll('.dis-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('bg-stone-100', 'text-slate-700');
+      });
+
+      const activeBtn = document.getElementById(`dis-${key}`);
+      activeBtn.classList.add('bg-emerald-600', 'text-white');
+      activeBtn.classList.remove('bg-stone-100', 'text-slate-700');
+
+      renderDisabilityDetail(key);
+    }
+
+    function renderDisabilityDetail(key) {
+      const data = disabilityData[key];
+      const container = document.getElementById('disabilityDetailCard');
+
+      let adaptHtml = data.adaptations.map(a => `<li class="flex items-start gap-2"><span>•</span><span>${a}</span></li>`).join('');
+
+      container.innerHTML = `
+        <div class="flex items-center space-x-3 mb-4">
+          <span class="text-3xl">${data.icon}</span>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg">${data.title}</h3>
+            <p class="text-xs text-emerald-700 font-medium">Kebutuhan Utama: ${data.needs}</p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <h4 class="font-bold text-slate-800 text-xs sm:text-sm mb-3">Rekomendasi Adaptasi & Modifikasi Pembelajaran:</h4>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-2">
+            ${adaptHtml}
+          </ul>
+        </div>
+      `;
+    }
+
+    // ACTIVITIES RENDER & FILTERING
+    function filterGrade(grade) {
+      currentGradeFilter = grade;
+      document.querySelectorAll('.grade-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-800', 'text-white');
+        btn.classList.add('bg-stone-100', 'text-slate-700');
+      });
+      document.getElementById(`btn-grade-${grade}`).classList.add('bg-slate-800', 'text-white');
+      renderActivities();
+    }
+
+    function filterDomain(domain) {
+      currentDomainFilter = domain;
+      document.querySelectorAll('.dom-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-600', 'text-white');
+        btn.classList.add('bg-stone-100', 'text-slate-700');
+      });
+      document.getElementById(`dom-${domain}`).classList.add('bg-emerald-600', 'text-white');
+      renderActivities();
+    }
+
+    function renderActivities() {
+      const container = document.getElementById('activityGrid');
+      const searchQuery = document.getElementById('globalSearch').value.toLowerCase();
+
+      let filtered = activities.filter(act => {
+        const matchesGrade = (currentGradeFilter === 'ALL' || act.grade === currentGradeFilter);
+        const matchesDomain = (currentDomainFilter === 'ALL' || act.domain === currentDomainFilter);
+        const matchesSearch = (
+          act.title.toLowerCase().includes(searchQuery) ||
+          act.target.toLowerCase().includes(searchQuery) ||
+          act.purpose.toLowerCase().includes(searchQuery)
+        );
+        return matchesGrade && matchesDomain && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center text-stone-400 text-xs">
+            Tidak ditemukan aktivitas yang sesuai dengan filter/pencarian Anda.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(act => `
+        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 flex flex-col justify-between hover:shadow-md transition-all">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${act.grade}</span>
+              <span class="text-[10px] text-stone-500 font-medium">${act.domainName}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm mb-1 line-clamp-1">${act.title}</h3>
+            <p class="text-xs text-slate-600 line-clamp-2 mb-3">${act.purpose}</p>
+          </div>
+
+          <div class="pt-3 border-t border-stone-200 flex items-center justify-between text-xs">
+            <span class="text-stone-400 text-[11px]">Target: ${act.target.split(' ')[0]}...</span>
+            <button onclick="openModal('${act.id}')" class="text-emerald-700 font-semibold hover:underline">
+              Detail S-T-E-P ➔
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // SEARCH INPUT EVENT LISTENER
+    document.getElementById('globalSearch').addEventListener('input', () => {
+      // Switch to activities tab if user is typing a query
+      const searchQuery = document.getElementById('globalSearch').value;
+      if (searchQuery.trim().length > 1) {
+        switchTab('aktivitas');
+      }
+      renderActivities();
+    });
+
+    // ACTIVITY MODAL HANDLERS
+    function openModal(id) {
+      const act = activities.find(a => a.id === id);
+      if (!act) return;
+
+      document.getElementById('modalGradeBadge').innerText = `${act.grade} | ${act.domainName}`;
+      document.getElementById('modalTitle').innerText = act.title;
+
+      let stepsHtml = act.steps.map((s, idx) => `<li><strong>Langkah ${idx+1}:</strong> ${s}</li>`).join('');
+
+      document.getElementById('modalBody').innerHTML = `
+        <div>
+          <h4 class="font-bold text-slate-800">Target Kekhususan:</h4>
+          <p class="text-slate-600">${act.target}</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800">Tujuan Keterampilan:</h4>
+          <p class="text-slate-600">${act.purpose}</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800">Peralatan:</h4>
+          <p class="text-slate-600">${act.equipment}</p>
+        </div>
+        <div class="bg-stone-50 p-3 rounded-xl border border-stone-200">
+          <h4 class="font-bold text-slate-800 mb-1">Langkah Pelaksanaan:</h4>
+          <ol class="list-decimal list-inside space-y-1 text-slate-700">
+            ${stepsHtml}
+          </ol>
+        </div>
+        <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+          <h4 class="font-bold text-emerald-900 mb-1">Modifikasi Kerangka STEP:</h4>
+          <p class="text-emerald-800">${act.stepModification}</p>
+        </div>
+      `;
+
+      document.getElementById('activityModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('activityModal').classList.add('hidden');
+    }
+
+    // RUBRIC ASSESSMENT CALCULATOR
+    function calculateRubric() {
+      const level = parseInt(document.getElementById('evalLevelSelect').value);
+      const badge = document.getElementById('evalResultBadge');
+      const desc = document.getElementById('evalResultDesc');
+
+      switch(level) {
+        case 1:
+          badge.innerText = "LEVEL 1: BANTUAN TOTAL";
+          badge.className = "text-xl font-black text-rose-600";
+          desc.innerText = "Siswa berpartisipasi dalam aktivitas gerak dengan bantuan fisik penuh dari guru atau pendamping.";
+          break;
+        case 2:
+          badge.innerText = "LEVEL 2: BANTUAN SEBAGIAN / PROMPT";
+          badge.className = "text-xl font-black text-amber-600";
+          desc.innerText = "Siswa mampu melakukan gerak jika diberikan arahan verbal berulang atau isyarat kartu visual.";
+          break;
+        case 3:
+          badge.innerText = "LEVEL 3: MANDIRI DENGAN ADAPTASI";
+          badge.className = "text-xl font-black text-sky-600";
+          desc.innerText = "Siswa mampu melakukan tugas gerak secara mandiri jika menggunakan alat modifikasi khusus.";
+          break;
+        case 4:
+          badge.innerText = "LEVEL 4: MANDIRI PENUH";
+          badge.className = "text-xl font-black text-emerald-600";
+          desc.innerText = "Siswa mampu melakukan gerakan standar secara mandiri dan dapat membantu teman sebaya (Buddy).";
+          break;
+      }
+    }
+
+    function saveRubricRecord() {
+      const name = document.getElementById('evalStudentName').value.trim() || 'Siswa Tanpa Nama';
+      const level = document.getElementById('evalLevelSelect').value;
+      const notes = document.getElementById('evalNotes').value.trim() || 'Tidak ada catatan khusus.';
+
+      const record = { name, level, notes, date: new Date().toLocaleDateString('id-ID') };
+      savedRecords.push(record);
+
+      renderSavedRecords();
+      document.getElementById('evalStudentName').value = '';
+      document.getElementById('evalNotes').value = '';
+    }
+
+    function renderSavedRecords() {
+      const container = document.getElementById('evalRecordsContainer');
+      const list = document.getElementById('evalRecordsList');
+
+      if (savedRecords.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      list.innerHTML = savedRecords.map(r => `
+        <div class="bg-white p-2.5 rounded-lg border border-stone-200 flex justify-between items-center">
+          <div>
+            <span class="font-bold text-slate-800">${r.name}</span>
+            <span class="text-stone-400 text-[10px] ml-2">(${r.date})</span>
+            <p class="text-[11px] text-slate-600">${r.notes}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded font-bold text-[10px] bg-emerald-100 text-emerald-800">
+            Level ${r.level}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // COPY RPP TO CLIPBOARD
+    function copyRPP() {
+      const text = document.getElementById('rppTextContent').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Teks RPP Adaptif berhasil disalin ke clipboard!');
+      });
+    }
+  </script>
+</body>
+</html>
